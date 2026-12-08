@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucky Grid — Play</title>
+<style>
+:root{--gold:#f7c84b;--gold2:#ffe59a;--bg:#090a10;--panel:#131621;--line:#292e3d;--muted:#9da5b7;--green:#42d69a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#34301f 0,#151722 38%,#090a10 75%);color:#f7f8fc;font-family:Inter,ui-sans-serif,system-ui,Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px}.auth-card{width:min(100%,440px);padding:30px;border:1px solid #383443;border-radius:25px;background:linear-gradient(145deg,#191b27f5,#10121bf5);box-shadow:0 24px 80px #0009}
+.brand{text-align:center;margin-bottom:25px}.brand-mark{font-size:38px;filter:drop-shadow(0 0 15px #f7c84b66)}.brand h1{margin:5px 0 2px;letter-spacing:2px;font-size:34px;color:var(--gold)}.brand p{margin:0;color:var(--muted);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#0b0e16;padding:5px;border-radius:13px;margin-bottom:22px}.tab{border:0;background:transparent;color:var(--muted);padding:11px;border-radius:10px;font-weight:700}.tab.active{background:#282637;color:var(--gold)}
+.field{display:block;margin:14px 0}.field span{display:block;font-size:13px;color:#c5c9d5;margin-bottom:7px}.field input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #34394a;background:#0b0e16;color:white;outline:none}.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f7c84b18}
+.primary{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(100deg,#ffe08a,#e9ad2e);color:#1b1609;font-weight:900;font-size:16px;margin-top:10px;box-shadow:0 8px 25px #e9ad2e22}.muted-note{font-size:12px;line-height:1.55;color:#9299a9;text-align:center;margin:16px 0 0}.error{color:#ff8c8c;font-size:13px;min-height:18px;margin-top:10px;text-align:center}
+#game{width:min(100%,900px);margin:auto;padding:24px 22px 36px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 17px;border:1px solid #393342;border-radius:18px;background:#11131ce8;box-shadow:0 10px 35px #0005}.userline{display:flex;align-items:center;gap:11px}.avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#2a2631;color:var(--gold);font-weight:900}.welcome small{display:block;color:var(--muted);font-size:12px}.welcome strong{font-size:15px}.right{display:flex;align-items:center;gap:10px}.wallet{background:#29251b;border:1px solid #66532b;border-radius:13px;padding:9px 13px;color:var(--gold);font-weight:900;white-space:nowrap}.logout,.help{border:1px solid #414657;background:#171b27;color:#dce0e9;border-radius:11px;padding:10px 12px}
+.hero{text-align:center;padding:26px 0 20px}.eyebrow{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:3px}.hero h2{font-size:clamp(38px,7vw,60px);letter-spacing:2px;margin:5px 0;color:#fff}.hero h2 span{color:var(--gold)}.hero p{color:#aeb4c3;margin:0;font-size:15px}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:18px;align-items:start}.board-card,.control-card,.stats{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#171a26,#10131c);box-shadow:0 15px 40px #0003}.board-card{padding:20px}.board-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.board-head strong{font-size:15px}.round-pill{font-size:11px;color:var(--gold);background:#302a1d;border:1px solid #5d4c29;padding:6px 9px;border-radius:30px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.tile{aspect-ratio:1;border-radius:16px;border:1px solid #62502b;background:linear-gradient(145deg,#252735,#171a25);color:#e7e8ef;font-size:clamp(29px,5vw,48px);font-weight:900;box-shadow:inset 0 1px 0 #ffffff10;transition:transform .16s,border .16s,background .16s}.tile:hover:not(:disabled){transform:translateY(-3px);border-color:var(--gold2)}.tile.selected{background:linear-gradient(145deg,#ffe59a,#e6a91e);color:#201708;border-color:#fff0bd;box-shadow:0 0 25px #f7c84b45}.tile.winner{background:linear-gradient(145deg,#7af0ba,#1ca975);color:#062116;border-color:#b9ffdc}.tile.loser{opacity:.35}.tile:disabled{cursor:default}
+.selection-hint{text-align:center;color:var(--muted);font-size:12px;margin:13px 0 0;min-height:17px}
+.side{display:grid;gap:14px}.control-card{padding:18px}.control-card h3{margin:0 0 15px;font-size:15px}.stake-label{display:flex;justify-content:space-between;color:#b6bdca;font-size:12px;margin-bottom:8px}.stake-input{width:100%;background:#0b0e16;color:white;border:1px solid #34394a;border-radius:11px;padding:13px;text-align:center;font-size:22px;font-weight:800}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.quick button{border:1px solid #34394a;background:#1c202c;color:#cbd0db;border-radius:9px;padding:8px 2px;font-size:12px}.quick button:hover{border-color:var(--gold);color:var(--gold)}
+.bet{width:100%;margin-top:15px;padding:15px;border:0;border-radius:12px;background:linear-gradient(100deg,#ffe08a,#e8ad2c);color:#1b1609;font-weight:950;font-size:16px;box-shadow:0 8px 25px #e9ad2e22}.bet:disabled{opacity:.4;cursor:not-allowed}.status{min-height:58px;display:grid;place-items:center;text-align:center;color:var(--gold2);font-weight:700;font-size:13px;line-height:1.45;padding:10px 4px}.stats{padding:15px}.stats h3{font-size:13px;margin:0 0 12px}.stat-row{display:flex;justify-content:space-between;color:#aeb4c3;font-size:12px;padding:8px 0;border-top:1px solid #282d39}.stat-row b{color:#f4f5f8}.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.rule{border:1px solid #292e3b;background:#11141e;border-radius:13px;padding:13px;text-align:center;color:#aeb4c3;font-size:12px}.rule b{display:block;color:var(--gold);font-size:14px;margin-top:5px}.foot{text-align:center;color:#737c8d;font-size:11px;margin-top:18px}
+@media(max-width:700px){#game{padding:13px}.game-layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.control-card{grid-row:span 2}.topbar{padding:11px}.help{display:none}}
+@media(max-width:460px){.side{grid-template-columns:1fr}.control-card{grid-row:auto}.wallet{font-size:12px;padding:8px}.logout{font-size:12px;padding:8px}.board-card{padding:13px}.grid{gap:8px}.tile{border-radius:12px}.rules{grid-template-columns:1fr}.auth-card{padding:23px}}
+</style>
+</head>
+<body>
+<section class="auth-wrap" id="auth">
+  <div class="auth-card">
+    <div class="brand"><div class="brand-mark">♛</div><h1>LUCKY GRID</h1><p>Your luck. Your grid. Your game.</p></div>
+    <div class="tabs"><button class="tab active" id="loginTab">Log in</button><button class="tab" id="signupTab">Create account</button></div>
+    <form id="authForm">
+      <label class="field hidden" id="nameField"><span>Display name</span><input id="name" autocomplete="name" maxlength="24" placeholder="Your name"></label>
+      <label class="field"><span>Email address</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+      <label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label>
+      <button class="primary" id="authSubmit" type="submit">Log in</button>
+      <div class="error" id="authError" aria-live="polite"></div>
+    </form>
+    <p class="muted-note">New players receive <b style="color:#f7c84b">1,000 virtual coins</b>.<br>This demo saves accounts only in this browser on this device. It is not a secure online account system.</p>
+  </div>
+</section>
+<main id="game" class="hidden">
+  <header class="topbar">
+    <div class="userline"><div class="avatar" id="avatar">P</div><div class="welcome"><small>WELCOME BACK</small><strong id="username">Player</strong></div></div>
+    <div class="right"><div class="wallet">🪙 <span id="balance">1,000</span></div><button class="help" id="help">How to play</button><button class="logout" id="logout">Log out</button></div>
+  </header>
+  <section class="hero"><div class="eyebrow">NINE BOXES · ONE WINNER</div><h2>LUCKY <span>GRID</span></h2><p>Pick one box. Trust your instinct. Hit the 5× payout.</p></section>
+  <section class="game-layout">
+    <div class="board-card"><div class="board-head"><strong>Choose your lucky box</strong><span class="round-pill" id="round">ROUND 1</span></div><div class="grid" id="grid"></div><div class="selection-hint" id="selectionHint">Select exactly one box to continue</div></div>
+    <aside class="side">
+      <div class="control-card"><h3>Place your stake</h3><div class="stake-label"><span>STAKE AMOUNT</span><span>MAX <b id="max">1,000</b></span></div><input class="stake-input" id="stake" type="number" min="1" step="1" value="100"><div class="quick"><button data-amount="50">+50</button><button data-amount="100">+100</button><button data-amount="500">+500</button></div><button class="bet" id="bet" disabled>♛ &nbsp; PLACE BET</button><div class="status" id="status" aria-live="polite">Choose a box to begin.</div></div>
+      <div class="stats"><h3>YOUR SESSION</h3><div class="stat-row"><span>Rounds played</span><b id="roundsPlayed">0</b></div><div class="stat-row"><span>Wins</span><b id="wins">0</b></div><div class="stat-row"><span>Losses</span><b id="losses">0</b></div></div>
+    </aside>
+  </section>
+  <section class="rules"><div class="rule">🏆 WIN<b>5× your stake</b></div><div class="rule">🎲 ONE WINNER<b>1 of 9 boxes</b></div><div class="rule">🪙 START BALANCE<b>1,000 coins</b></div></section>
+  <div class="foot">Virtual coins only · No real-money betting · Your balance is saved to this browser</div>
+</main>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), USERS_KEY='luckyGridUsers_v1', SESSION_KEY='luckyGridSession_v1';
+ let mode='login', currentEmail=null, selected=null, busy=false, rounds=0,wins=0,losses=0;
+ let balance=1000, tiles=[];
+ const fmt=n=>Math.floor(n).toLocaleString('en-IN');
+ const users=()=>{try{return JSON.parse(localStorage.getItem(USERS_KEY)||'{}')}catch{return {}}};
+ const saveUsers=u=>localStorage.setItem(USERS_KEY,JSON.stringify(u));
+ async function hash(text){
+   if(!window.crypto?.subtle) throw new Error('Password security is unavailable in this browser. Try opening the page in a modern browser.');
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+   return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ }
+ function setMode(next){mode=next;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('nameField').classList.toggle('hidden',mode!=='signup');$('authSubmit').textContent=mode==='login'?'Log in':'Create account';$('password').autocomplete=mode==='login'?'current-password':'new-password';$('authError').textContent='';}
+ $('loginTab').onclick=()=>setMode('login');$('signupTab').onclick=()=>setMode('signup');
+ $('authForm').addEventListener('submit',async e=>{
+   e.preventDefault();$('authError').textContent='';
+   const email=$('email').value.trim().toLowerCase(),password=$('password').value,name=$('name').value.trim();
+   if(password.length<6){$('authError').textContent='Password must be at least 6 characters.';return;}
+   const db=users();
+   try{
+     const passwordHash=await hash(password);
+     if(mode==='signup'){
+       if(!name){$('authError').textContent='Please enter a display name.';return;}
+       if(db[email]){$('authError').textContent='An account with this email already exists. Please log in.';return;}
+       db[email]={name,passwordHash,balance:1000};saveUsers(db);
+     }else{
+       if(!db[email]||db[email].passwordHash!==passwordHash){$('authError').textContent='Incorrect email or password.';return;}
+     }
+     currentEmail=email;localStorage.setItem(SESSION_KEY,email);openGame();
+   }catch(err){$('authError').textContent=err.message||'Could not create account.';}
+ });
+ function account(){return users()[currentEmail]}
+ function persist(){const db=users();if(db[currentEmail]){db[currentEmail].balance=balance;saveUsers(db)}}
+ function openGame(){
+   const db=users();if(!db[currentEmail])return;
+   balance=Number(db[currentEmail].balance??1000);$('username').textContent=db[currentEmail].name;$('avatar').textContent=(db[currentEmail].name[0]||'P').toUpperCase();
+   $('auth').classList.add('hidden');$('game').classList.remove('hidden');$('round').textContent='ROUND '+(rounds+1);
+   makeGrid();update();
+ }
+ function makeGrid(){
+   $('grid').innerHTML='';tiles=[];
+   for(let i=1;i<=9;i++){const b=document.createElement('button');b.className='tile';b.textContent=i;b.setAttribute('aria-label','Box '+i);b.onclick=()=>{if(busy)return;selected=i;tiles.forEach((t,j)=>t.classList.toggle('selected',j+1===selected));$('selectionHint').textContent='Box '+selected+' selected';$('status').textContent='Now choose your stake and place your bet.';update()};$('grid').appendChild(b);tiles.push(b)}
+ }
+ function update(){
+   $('balance').textContent=fmt(balance);$('max').textContent=fmt(balance);$('roundsPlayed').textContent=rounds;$('wins').textContent=wins;$('losses').textContent=losses;$('round').textContent='ROUND '+(rounds+1);
+   const stake=Number($('stake').value);$('bet').disabled=busy||selected===null||!Number.isInteger(stake)||stake<1||stake>balance;
+   $('stake').max=balance;
+ }
+ $('stake').addEventListener('input',update);
+ document.querySelectorAll('[data-amount]').forEach(b=>b.onclick=()=>{if(busy)return;$('stake').value=Math.min(balance,Math.max(1,(Number($('stake').value)||0)+Number(b.dataset.amount)));update()});
+ $('bet').onclick=()=>{
+   const stake=Number($('stake').value);if(busy||selected===null||!Number.isInteger(stake)||stake<1||stake>balance)return;
+   busy=true;$('status').textContent='The grid is deciding…';tiles.forEach(t=>t.disabled=true);update();
+   const chosen=selected,winning=1+Math.floor(Math.random()*9);let count=0;
+   const timer=setInterval(()=>{
+     tiles.forEach((t,i)=>t.style.outline=(i+1===1+Math.floor(Math.random()*9))?'3px solid #fff':'none');
+     if(++count===12){clearInterval(timer);rounds++;
+       tiles.forEach((t,i)=>{t.style.outline='none';t.classList.remove('selected');t.classList.toggle('winner',i+1===winning);t.classList.toggle('loser',i+1!==winning)});
+       if(chosen===winning){balance+=stake*4;wins++;$('status').textContent='🎉 JACKPOT! Box '+winning+' wins. 5× payout: '+fmt(stake*5)+' coins.'}
+       else{balance-=stake;losses++;$('status').textContent='Not this time — box '+winning+' won. '+fmt(stake)+' coins deducted.'}
+       persist();selected=null;busy=false;tiles.forEach(t=>t.disabled=false);$('selectionHint').textContent='Select one box for the next round';$('stake').value=Math.min(100,Math.max(1,balance));update();
+     }
+   },95);
+ };
+ $('help').onclick=()=>alert('HOW TO PLAY\\n\\n1. Select exactly one of the 9 boxes.\\n2. Choose a stake within your balance.\\n3. One randomly selected box wins each round.\\n4. If your box wins, you receive 5× your stake in total (your stake is included).\\n5. If you lose, your stake is deducted.\\n\\nCoins are virtual only.');
+ $('logout').onclick=()=>{persist();localStorage.removeItem(SESSION_KEY);currentEmail=null;selected=null;$('game').classList.add('hidden');$('auth').classList.remove('hidden');$('password').value='';setMode('login')};
+ // Restore a previously logged-in account on this browser.
+ const remembered=localStorage.getItem(SESSION_KEY),db=users();
+ if(remembered&&db[remembered]){currentEmail=remembered;openGame()}
+})();
+</script>
+</body></html>
